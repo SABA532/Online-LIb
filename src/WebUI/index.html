@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alexandria — Online Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="brand-icon">📚</div>
+        <h1>Alexandria</h1>
+        <p>Your personal digital library</p>
+      </div>
+      <div class="auth-quote">
+        <blockquote>"A reader lives a thousand lives before he dies."</blockquote>
+        <cite>— George R.R. Martin</cite>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form" onsubmit="login(event)">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="form-error"></div>
+        <button type="submit" class="btn-primary">Sign In →</button>
+        <p class="hint">Admin: admin@library.com / Admin123!</p>
+      </form>
+
+      <form id="register-form" class="auth-form hidden" onsubmit="register(event)">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="John Doe" required />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Min 6 characters" required />
+        </div>
+        <div id="reg-error" class="form-error"></div>
+        <button type="submit" class="btn-primary">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon-sm">📚</span>
+        <span>Alexandria</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="showPage('catalog')">
+          <span class="nav-icon">🏛</span> Catalog
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('my-books')">
+          <span class="nav-icon">📖</span> My Books
+        </a>
+        <a href="#" class="nav-item admin-only hidden" onclick="showPage('admin')">
+          <span class="nav-icon">⚙️</span> Admin Panel
+        </a>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <div class="user-info">
+          <div id="user-name" class="user-name">User</div>
+          <div id="user-role" class="user-role">Reader</div>
+        </div>
+        <button onclick="logout()" class="logout-btn" title="Sign out">⏻</button>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- CATALOG PAGE -->
+      <div id="page-catalog" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Book Catalog</h2>
+            <p class="page-sub">Browse and reserve books from our collection</p>
+          </div>
+          <button class="btn-primary admin-only hidden" onclick="openAddBook()">+ Add Book</button>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" id="search-title" placeholder="Search by title..." oninput="filterBooks()" />
+          <input type="text" id="search-author" placeholder="Author..." oninput="filterBooks()" />
+          <select id="search-genre" onchange="filterBooks()">
+            <option value="">All genres</option>
+            <option>Fiction</option>
+            <option>Technology</option>
+            <option>Dystopia</option>
+            <option>Science</option>
+            <option>History</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="available-only" onchange="filterBooks()" />
+            Available only
+          </label>
+        </div>
+
+        <div id="books-grid" class="books-grid">
+          <div class="loading">Loading books...</div>
+        </div>
+      </div>
+
+      <!-- MY BOOKS PAGE -->
+      <div id="page-my-books" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2>My Books</h2>
+            <p class="page-sub">Your active and past reservations</p>
+          </div>
+        </div>
+        <div id="my-bookings-list" class="bookings-list">
+          <div class="loading">Loading your bookings...</div>
+        </div>
+      </div>
+
+      <!-- ADMIN PAGE -->
+      <div id="page-admin" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2>Admin Panel</h2>
+            <p class="page-sub">Manage the library catalog</p>
+          </div>
+        </div>
+        <div id="admin-books-list" class="admin-list">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: Reserve Book -->
+  <div id="modal-reserve" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reserve Book</h3>
+        <button onclick="closeModal('modal-reserve')" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="reserve-book-title" class="modal-book-title"></p>
+        <div class="field">
+          <label>Loan duration (days)</label>
+          <input type="range" id="reserve-days" min="1" max="30" value="14" oninput="updateDaysLabel()" />
+          <div class="range-label"><span id="days-label">14</span> days</div>
+        </div>
+        <div id="reserve-error" class="form-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-reserve')" class="btn-secondary">Cancel</button>
+        <button onclick="confirmReserve()" class="btn-primary">Confirm Reservation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Book -->
+  <div id="modal-add-book" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add New Book</h3>
+        <button onclick="closeModal('modal-add-book')" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div class="field"><label>Title</label><input type="text" id="new-title" placeholder="Book title" /></div>
+          <div class="field"><label>Author</label><input type="text" id="new-author" placeholder="Author name" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Genre</label><input type="text" id="new-genre" placeholder="e.g. Fiction" /></div>
+          <div class="field"><label>ISBN</label><input type="text" id="new-isbn" placeholder="978-..." /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Year</label><input type="number" id="new-year" placeholder="2024" /></div>
+          <div class="field"><label>Copies</label><input type="number" id="new-copies" placeholder="1" min="1" /></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="new-desc" placeholder="Short description..."></textarea></div>
+        <div id="add-book-error" class="form-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-add-book')" class="btn-secondary">Cancel</button>
+        <button onclick="submitAddBook()" class="btn-primary">Add Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

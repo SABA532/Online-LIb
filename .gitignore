@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+
+## EF migrations temp
+*.db
+*.db-shm
+*.db-wal
+
+## Environment secrets
+.env
+
+## Docker
+.dockerignore
+
+## OS
+.DS_Store
+Thumbs.db
